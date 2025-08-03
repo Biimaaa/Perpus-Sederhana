@@ -1,0 +1,84 @@
+-- Buat database
+CREATE DATABASE perpustakaan;
+USE perpustakaan;
+
+-- Tabel user
+CREATE TABLE user (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin','user') NOT NULL
+);
+
+-- Tabel buku
+CREATE TABLE buku (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    judul VARCHAR(255),
+    pengarang VARCHAR(255),
+    tahun INT,
+    genre VARCHAR(100),
+    file VARCHAR(255),
+    likes INT DEFAULT 0
+);
+
+-- Tabel komentar
+CREATE TABLE komentar (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_buku INT,
+    id_user INT,
+    isi TEXT,
+    waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabel rating
+CREATE TABLE rating (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_buku INT,
+    id_user INT,
+    nilai INT
+);
+
+
+CREATE TABLE like_buku (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_buku INT,
+    id_user INT
+);
+
+ALTER TABLE buku ADD cover VARCHAR(255) AFTER file;
+
+INSERT INTO user (username, password, role)
+VALUES ('admin', '$2y$10$LwKjkMnFfcsw7xHNVGE55uSY7Qmgk7I0Fv9vnF9IvAX2BB9sTWGDO', 'admin');
+
+
+ALTER TABLE komentar
+    MODIFY id_buku INT NOT NULL,
+    MODIFY id_user INT NOT NULL,
+    ADD CONSTRAINT fk_komentar_buku FOREIGN KEY (id_buku) REFERENCES buku(id) ON DELETE CASCADE,
+    ADD CONSTRAINT fk_komentar_user FOREIGN KEY (id_user) REFERENCES user(id) ON DELETE CASCADE;
+
+ALTER TABLE rating
+    MODIFY id_buku INT NOT NULL,
+    MODIFY id_user INT NOT NULL,
+    MODIFY nilai INT NOT NULL,
+    ADD CONSTRAINT chk_nilai_range CHECK (nilai BETWEEN 1 AND 5),
+    ADD CONSTRAINT fk_rating_buku FOREIGN KEY (id_buku) REFERENCES buku(id) ON DELETE CASCADE,
+    ADD CONSTRAINT fk_rating_user FOREIGN KEY (id_user) REFERENCES user(id) ON DELETE CASCADE;
+
+
+ALTER TABLE like_buku
+    MODIFY id_buku INT NOT NULL,
+    MODIFY id_user INT NOT NULL,
+    ADD CONSTRAINT fk_like_buku FOREIGN KEY (id_buku) REFERENCES buku(id) ON DELETE CASCADE,
+    ADD CONSTRAINT fk_like_user FOREIGN KEY (id_user) REFERENCES user(id) ON DELETE CASCADE;
+
+
+CREATE TABLE balasan_komentar (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_komentar INT NOT NULL,
+    id_admin INT NOT NULL,
+    isi TEXT NOT NULL,
+    waktu DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_komentar) REFERENCES komentar(id),
+    FOREIGN KEY (id_admin) REFERENCES user(id)
+);
